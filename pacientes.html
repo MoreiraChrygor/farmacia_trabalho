@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Pacientes</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#20312b;background:#f4f7f5;--green:#176b4d;--line:#dce5df}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid var(--line);padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}header strong{font-size:1.2rem;color:var(--green)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:#456157;text-decoration:none;font-size:.92rem}nav a[aria-current=page]{font-weight:bold;color:var(--green)}main{max-width:1100px;margin:32px auto;padding:0 20px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}label{display:block;font-weight:600;font-size:.9rem;margin-bottom:7px}input,select,textarea{width:100%;padding:11px;border:1px solid #bdcbc2;border-radius:8px;font:inherit;background:#fff}.field{margin-bottom:16px}.actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}button{border:0;border-radius:8px;padding:11px 17px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#e9efeb;color:#304a3c}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{background:#f7faf8;color:#53665b}.action-link{color:var(--green);font-weight:bold;text-decoration:none;margin-right:10px}.muted{color:#65766d}@media(max-width:600px){.panel{padding:15px}}
+</style></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html">Estoque</a><a href="pacientes.html" aria-current="page">Pacientes</a></nav></header>
+<main><h1>Cadastro de pacientes</h1><p class="muted">Cadastre, consulte e mantenha os dados dos pacientes atualizados.</p>
+<section class="panel"><h2>Novo paciente / editar cadastro</h2><form>
+<div class="grid">
+<div class="field"><label for="nome">Nome completo</label><input id="nome" name="nome" required placeholder="Nome completo do paciente"></div>
+<div class="field"><label for="cpf">CPF</label><input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+<div class="field"><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" type="date" required></div>
+<div class="field"><label for="telefone">Telefone</label><input id="telefone" name="telefone" type="tel" placeholder="(00) 00000-0000"></div>
+<div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="paciente@email.com"></div>
+<div class="field"><label for="cartao">Cartão SUS / identificação</label><input id="cartao" name="cartao" placeholder="Número de identificação"></div>
+</div>
+<div class="field"><label for="endereco">Endereço</label><textarea id="endereco" name="endereco" rows="2" placeholder="Rua, número, bairro e cidade"></textarea></div>
+<div class="actions"><button class="secondary" type="reset">Limpar</button><button class="primary" type="submit">Salvar paciente</button></div>
+</form></section>
+<section class="panel"><h2>Pacientes cadastrados</h2><div class="field"><label for="busca">Buscar paciente</label><input id="busca" name="busca" placeholder="Pesquisar por nome ou identificação"></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Identificação</th><th>Telefone</th><th>Ações</th></tr></thead><tbody><tr><td>Maria Oliveira</td><td>0001</td><td>(11) 99999-0001</td><td><a class="action-link" href="#nome">Editar</a><a class="action-link" href="#excluir">Excluir</a></td></tr><tr><td>João Santos</td><td>0002</td><td>(11) 99999-0002</td><td><a class="action-link" href="#nome">Editar</a><a class="action-link" href="#excluir">Excluir</a></td></tr></tbody></table></div><p class="muted">Os registros acima são exemplos visuais. A persistência e as ações CRUD dependem da integração com o backend.</p></section>
+</main></body></html>
