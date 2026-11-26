@@ -1,4 +1,4 @@
-# farm-cia_trabalho
+# farmacia_trabalho
 
 Sistema de gerenciamento de estoque para uma farmácia, desenvolvido como atividade de projeto.
 
