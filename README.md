@@ -26,7 +26,7 @@ As páginas HTML estão na raiz do repositório:
    ```
 2. Entre na pasta do projeto:
    ```bash
-   cd farm-cia_trabalho
+   cd farmacia_trabalho
    ```
 3. Abra o arquivo HTML desejado em um navegador. Para navegar entre as telas, utilize o menu superior.
 
