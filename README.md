@@ -22,7 +22,7 @@ As páginas HTML estão na raiz do repositório:
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/MoreiraChrygor/farm-cia_trabalho.git
+   git clone https://github.com/MoreiraChrygor/farmacia_trabalho.git
    ```
 2. Entre na pasta do projeto:
    ```bash
