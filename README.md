@@ -22,11 +22,11 @@ As páginas HTML estão na raiz do repositório:
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/MoreiraChrygor/farmacia_trabalho.git
+   git clone https://github.com/MoreiraChrygor/farm-cia_trabalho.git
    ```
 2. Entre na pasta do projeto:
    ```bash
-   cd farmacia_trabalho
+   cd farm-cia_trabalho
    ```
 3. Abra o arquivo HTML desejado em um navegador. Para navegar entre as telas, utilize o menu superior.
 
