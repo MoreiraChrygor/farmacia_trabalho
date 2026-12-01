@@ -30,11 +30,16 @@ As páginas HTML estão na raiz do repositório:
    ```
 3. Abra o arquivo HTML desejado em um navegador. Para navegar entre as telas, utilize o menu superior.
 
-## Estado atual
+## Backend PHP
 
-As páginas entregues representam a camada de interface HTML e incluem estilos responsivos e campos de formulário. Os dados exibidos nas tabelas e seleções são exemplos de demonstração.
+As páginas `dashboard.php` e `estoque.php` consultam os dados do banco por PDO. A regra de classificação de validade está centralizada em `funcoes.php`, na função `statusValidade()`, reutilizada pelas duas páginas:
 
-**Atenção:** as interfaces ainda precisam ser conectadas ao backend PHP e ao banco de dados para realizar operações persistentes. O envio dos formulários, filtros, edição e exclusão dependem dessa integração. Não utilize os registros demonstrativos como dados reais de pacientes ou medicamentos.
+- `Sem estoque`: quantidade igual ou inferior a zero.
+- `Vencido`: data de validade anterior à data atual.
+- `Vence em breve`: validade dentro dos próximos 30 dias.
+- `Disponível`: validade superior a 30 dias.
+
+A configuração da conexão fica em `Conexao.php`. Ajuste as credenciais localmente antes de executar.
 
 ## Próximas etapas sugeridas
 
