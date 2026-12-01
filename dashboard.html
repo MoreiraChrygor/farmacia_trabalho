@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farmácia • Dashboard</title>
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html" aria-current="page">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html">Estoque</a><a href="pacientes.html">Pacientes</a></nav></header>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html" aria-current="page">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html">Estoque</a><a href="pacientes.html">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main>
 <h1>Visão geral</h1><p class="muted">Acompanhe os indicadores e situações que exigem atenção.</p>
 <div class="cards">
@@ -17,5 +18,8 @@
 </div>
 <section><h2>Alertas de estoque</h2><table><thead><tr><th>Medicamento</th><th>Lote</th><th>Validade</th><th>Quantidade</th><th>Situação</th></tr></thead><tbody><tr><td>Amoxicilina 500 mg</td><td>AMX-2408</td><td>10/12/2026</td><td>18</td><td><span class="pill alert">Vence em breve</span></td></tr><tr><td>Dipirona 500 mg</td><td>DIP-091</td><td>18/04/2027</td><td>0</td><td><span class="pill danger">Sem estoque</span></td></tr></tbody></table></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>
