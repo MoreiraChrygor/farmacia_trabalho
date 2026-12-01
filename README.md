@@ -12,11 +12,11 @@ As páginas HTML estão na raiz do repositório:
 
 | Arquivo | Classificação | Finalidade |
 |---|---|---|
-| `dashboard.html` | Visual | Apresentar indicadores gerais e alertas de estoque |
-| `doacoes.html` | Inserção | Registrar recebimento de doações e informações dos lotes |
-| `dispensacao.html` | Inserção | Registrar a dispensação de medicamentos a pacientes |
-| `estoque.html` | Consulta | Consultar medicamentos, lotes, quantidades e validade |
-| `pacientes.html` | CRUD | Interface para cadastro, consulta e manutenção de pacientes |
+| `dashboard.html` | Read | Apresentar indicadores gerais e alertas de estoque |
+| `doacoes.html` | Create | Registrar recebimento de doações e informações dos lotes |
+| `dispensacao.html` | Create | Registrar a dispensação de medicamentos a pacientes |
+| `estoque.html` | Read | Consultar medicamentos, lotes, quantidades e validade |
+| `pacientes.html` | Update & Delete | Interface para cadastro, consulta e manutenção de pacientes |
 
 ## Como visualizar
 
@@ -26,7 +26,7 @@ As páginas HTML estão na raiz do repositório:
    ```
 2. Entre na pasta do projeto:
    ```bash
-   cd farm-cia_trabalho
+   cd farmacia_trabalho
    ```
 3. Abra o arquivo HTML desejado em um navegador. Para navegar entre as telas, utilize o menu superior.
 
