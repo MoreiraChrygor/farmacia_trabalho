@@ -1,0 +1,63 @@
+/* Tema compartilhado para todas as telas */
+:root {
+  color-scheme: light;
+  --theme-bg: #f3f5f8;
+  --theme-surface: #ffffff;
+  --theme-text: #273444;
+  --theme-muted: #7c8795;
+  --theme-border: #e3e7ed;
+  --theme-input: #fafbfd;
+  --theme-hover: #f4f8fc;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg: #101722;
+  --theme-surface: #182333;
+  --theme-text: #e8eef6;
+  --theme-muted: #a8b5c5;
+  --theme-border: #2d3b4e;
+  --theme-input: #111c2a;
+  --theme-hover: #202f42;
+}
+body {
+  background: var(--theme-bg) !important;
+  color: var(--theme-text) !important;
+  transition: background .2s ease, color .2s ease;
+}
+header, section, .panel, .card {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border);
+}
+header { border-bottom: 3px solid var(--vermelho, #df3545) !important; }
+main h1, header strong, section h2, .panel h2 { color: var(--theme-text); }
+p, .muted, td, .field label, .filters label, .card small { color: var(--theme-muted); }
+nav a { color: var(--theme-muted); }
+nav a:hover, tbody tr:hover { background: var(--theme-hover); }
+nav a[aria-current="page"] { color: #fff; }
+td, th, .table-wrap, .field input, .field select, .field textarea,
+.filters input, .filters select { border-color: var(--theme-border); }
+.field input, .field select, .field textarea,
+.filters input, .filters select {
+  background: var(--theme-input);
+  color: var(--theme-text);
+}
+.field input:focus, .field select:focus, .field textarea:focus,
+.filters input:focus, .filters select:focus { background: var(--theme-surface); }
+tbody tr:hover { background: var(--theme-hover); }
+td { color: var(--theme-text); }
+button.secondary { background: var(--theme-hover); color: var(--theme-text); }
+.theme-toggle {
+  border: 1px solid var(--theme-border);
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  font: 600 13px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.theme-toggle:hover { filter: brightness(.95); }
+header { flex-wrap: wrap; }
+@media (max-width: 850px) {
+  .theme-toggle { align-self: flex-end; }
+}
