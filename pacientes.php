@@ -1,5 +1,5 @@
 <?php
-require 'conexao.php';
+require_once 'Conexao.php';
 $erro = '';
 $f = $_POST; // dados que preenchem o formulário
 
