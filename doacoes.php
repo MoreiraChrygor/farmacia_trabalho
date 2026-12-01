@@ -1,5 +1,5 @@
 <?php
-require 'conexao.php';
+require_once 'Conexao.php';
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
