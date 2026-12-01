@@ -58,8 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 ?>
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Registrar doação</title>
-<link rel="stylesheet" href="css/doacoes.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php" aria-current="page">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/doacoes.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php" aria-current="page">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Registrar doação</h1><p>Cadastre um novo lote recebido ou acrescente a quantidade a um lote já existente.</p>
 <?= aviso($erro) ?>
 <section class="panel"><form method="post">
@@ -77,4 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <div class="field"><label for="observacoes">Observações</label><textarea id="observacoes" name="observacoes" rows="3" placeholder="Informações adicionais (opcional)"><?= e(v('observacoes')) ?></textarea></div>
 <div class="notice" role="note">Confira lote, validade e quantidade antes de registrar. Para lote existente, a quantidade será somada ao saldo atual.</div>
 <div class="actions"><button class="secondary" type="reset">Limpar</button><button class="primary" type="submit">Registrar doação</button></div>
-</form></section></main></body></html>
+</form></section></main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
