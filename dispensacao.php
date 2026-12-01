@@ -36,8 +36,9 @@ $lotes = $pdo->query(
 ?>
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Dispensação</title>
-<link rel="stylesheet" href="css/dispensacao.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php" aria-current="page">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/dispensacao.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php" aria-current="page">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Dispensar medicamento</h1><p>Registre a saída de medicamento vinculada ao paciente e à receita.</p>
 <?= aviso($erro) ?>
 <section class="panel"><form method="post">
@@ -52,4 +53,7 @@ $lotes = $pdo->query(
 <div class="field"><label for="observacoes">Observações</label><textarea id="observacoes" name="observacoes" rows="3" placeholder="Observações (opcional)"><?= e(v('observacoes')) ?></textarea></div>
 <div class="notice warning" role="alert">A dispensação deve ser bloqueada se a receita ou paciente não estiverem informados, a quantidade for inválida ou superior ao saldo, ou se o lote estiver vencido ou sem estoque. A lista deve apresentar somente lotes aptos.</div>
 <div class="actions"><button class="secondary" type="reset">Limpar</button><button class="primary" type="submit">Confirmar dispensação</button></div>
-</form></section></main></body></html>
+</form></section></main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
