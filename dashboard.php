@@ -1,28 +1,39 @@
 <?php
-require 'conexao.php';
+require_once 'Conexao.php';
+require_once 'funcoes.php';
 
 function contar($sql) {
     global $pdo;
     return $pdo->query($sql)->fetchColumn();
 }
 
-$itens      = contar("SELECT COUNT(*) FROM tbl_medicamentos");
-$vencendo   = contar("SELECT COUNT(*) FROM tbl_lotes WHERE quantidade_atual > 0
-                      AND data_validade BETWEEN CURDATE() AND CURDATE() + INTERVAL 30 DAY");
+$itens = contar("SELECT COUNT(*) FROM tbl_medicamentos");
 $semEstoque = contar("SELECT COUNT(*) FROM tbl_medicamentos
                       WHERE id NOT IN (SELECT id_medicamento FROM vw_estoque_apto_entrega)");
-$doacoes    = '--'; // o banco não guarda a data de recebimento das doações
+$doacoes = '--'; // o banco não guarda a data de recebimento das doações
 
-$alertas = $pdo->query(
-    "SELECT m.principio_ativo, m.dosagem, l.codigo_lote, l.data_validade, l.quantidade_atual,
-            CASE WHEN l.quantidade_atual = 0 THEN 'Sem estoque'
-                 WHEN l.data_validade < CURDATE() THEN 'Vencido'
-                 ELSE 'Vence em breve' END AS situacao
+$lotes = $pdo->query(
+    "SELECT m.principio_ativo, m.dosagem, l.codigo_lote, l.data_validade, l.quantidade_atual
      FROM tbl_lotes l
      JOIN tbl_medicamentos m ON m.id = l.id_medicamento
-     WHERE l.quantidade_atual = 0 OR l.data_validade <= CURDATE() + INTERVAL 30 DAY
      ORDER BY l.data_validade"
 )->fetchAll();
+
+$alertas = [];
+$vencendo = 0;
+foreach ($lotes as $lote) {
+    $lote['situacao'] = statusValidade($lote['data_validade'], (int) $lote['quantidade_atual']);
+
+    if ((int) $lote['quantidade_atual'] > 0 && $lote['situacao'] === 'Vence em breve') {
+        $vencendo++;
+    }
+
+    if ($lote['situacao'] === 'Sem estoque'
+        || $lote['situacao'] === 'Vencido'
+        || $lote['situacao'] === 'Vence em breve') {
+        $alertas[] = $lote;
+    }
+}
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -44,8 +55,9 @@ $alertas = $pdo->query(
 </div>
 <section><h2>Alertas de estoque</h2><table><thead><tr><th>Medicamento</th><th>Lote</th><th>Validade</th><th>Quantidade</th><th>Situação</th></tr></thead><tbody>
 <?php foreach ($alertas as $a): ?>
-<tr><td><?= e($a['principio_ativo'] . ' ' . $a['dosagem']) ?></td><td><?= e($a['codigo_lote']) ?></td><td><?= date('d/m/Y', strtotime($a['data_validade'])) ?></td><td><?= e($a['quantidade_atual']) ?></td><td><span class="pill <?= $a['situacao'] == 'Vence em breve' ? 'alert' : 'danger' ?>"><?= $a['situacao'] ?></span></td></tr>
+<tr><td><?= e($a['principio_ativo'] . ' ' . $a['dosagem']) ?></td><td><?= e($a['codigo_lote']) ?></td><td><?= date('d/m/Y', strtotime($a['data_validade'])) ?></td><td><?= e($a['quantidade_atual']) ?></td><td><span class="pill <?= $a['situacao'] == 'Vence em breve' ? 'alert' : 'danger' ?>"><?= e($a['situacao']) ?></span></td></tr>
 <?php endforeach; ?>
+<?php if (!$alertas): ?><tr><td colspan="5">Nenhum alerta de estoque no momento.</td></tr><?php endif; ?>
 </tbody></table></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
