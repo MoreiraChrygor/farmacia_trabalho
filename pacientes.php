@@ -43,8 +43,9 @@ $pacientes = $consulta->fetchAll();
 ?>
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Pacientes</title>
-<link rel="stylesheet" href="css/pacientes.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php" aria-current="page">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/pacientes.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php" aria-current="page">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Cadastro de pacientes</h1><p class="muted">Cadastre, consulte e mantenha os dados dos pacientes atualizados.</p>
 <?= aviso($erro) ?>
 <?php if (isset($_GET['excluir'])): ?>
@@ -69,4 +70,7 @@ $pacientes = $consulta->fetchAll();
 <?php endforeach; ?>
 <?php if (!$pacientes): ?><tr><td colspan="4">Nenhum paciente encontrado.</td></tr><?php endif; ?>
 </tbody></table></div><p class="muted">Os registros acima são exemplos visuais. A persistência e as ações CRUD dependem da integração com o backend.</p></section>
-</main></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
