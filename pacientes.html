@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Pacientes</title>
-<link rel="stylesheet" href="css/pacientes.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html">Estoque</a><a href="pacientes.html" aria-current="page">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/pacientes.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html">Estoque</a><a href="pacientes.html" aria-current="page">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Cadastro de pacientes</h1><p class="muted">Cadastre, consulte e mantenha os dados dos pacientes atualizados.</p>
 <section class="panel"><h2>Novo paciente / editar cadastro</h2><form>
 <div class="grid">
@@ -16,4 +17,7 @@
 <div class="actions"><button class="secondary" type="reset">Limpar</button><button class="primary" type="submit">Salvar paciente</button></div>
 </form></section>
 <section class="panel"><h2>Pacientes cadastrados</h2><div class="field"><label for="busca">Buscar paciente</label><input id="busca" name="busca" placeholder="Pesquisar por nome ou identificação"></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Identificação</th><th>Telefone</th><th>Ações</th></tr></thead><tbody><tr><td>Maria Oliveira</td><td>0001</td><td>(11) 99999-0001</td><td><a class="action-link" href="#nome">Editar</a><a class="action-link" href="#excluir">Excluir</a></td></tr><tr><td>João Santos</td><td>0002</td><td>(11) 99999-0002</td><td><a class="action-link" href="#nome">Editar</a><a class="action-link" href="#excluir">Excluir</a></td></tr></tbody></table></div><p class="muted">Os registros acima são exemplos visuais. A persistência e as ações CRUD dependem da integração com o backend.</p></section>
-</main></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
