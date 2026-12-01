@@ -31,8 +31,9 @@ $itens = $consulta->fetchAll();
 ?>
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Consulta de estoque</title>
-<link rel="stylesheet" href="css/estoque.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php" aria-current="page">Estoque</a><a href="pacientes.php">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/estoque.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php" aria-current="page">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Consulta de estoque</h1><p class="muted">Pesquise medicamentos e consulte saldo, lote, validade e situação.</p>
 <section class="panel"><form class="filters">
 <div><label for="principio">Princípio ativo / medicamento</label><input id="principio" name="principio" placeholder="Ex.: Dipirona" value="<?= e($_GET['principio'] ?? '') ?>"></div>
@@ -46,4 +47,7 @@ $itens = $consulta->fetchAll();
 <tr><td><?= e($i['principio_ativo']) ?></td><td><?= e($i['dosagem']) ?></td><td><?= e($i['codigo_lote']) ?></td><td><?= e($i['quantidade_atual']) ?></td><td><?= date('d/m/Y', strtotime($i['data_validade'])) ?></td><td><span class="<?= $classes[$i['situacao']] ?>"><?= $i['situacao'] ?></span></td></tr>
 <?php endforeach; ?>
 <?php if (!$itens): ?><tr><td colspan="6">Nenhum medicamento encontrado.</td></tr><?php endif; ?>
-</tbody></table></div></section></main></body></html>
+</tbody></table></div></section></main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
