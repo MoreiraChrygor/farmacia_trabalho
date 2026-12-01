@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Consulta de estoque</title>
-<link rel="stylesheet" href="css/estoque.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html" aria-current="page">Estoque</a><a href="pacientes.html">Pacientes</a></nav></header>
+<link rel="stylesheet" href="css/estoque.css">
+<link rel="stylesheet" href="css/theme.css"></head><body>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.html">Dashboard</a><a href="doacoes.html">Doações</a><a href="dispensacao.html">Dispensação</a><a href="estoque.html" aria-current="page">Estoque</a><a href="pacientes.html">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main><h1>Consulta de estoque</h1><p class="muted">Pesquise medicamentos e consulte saldo, lote, validade e situação.</p>
 <section class="panel"><form class="filters">
 <div><label for="principio">Princípio ativo / medicamento</label><input id="principio" name="principio" placeholder="Ex.: Dipirona"></div>
@@ -14,4 +15,7 @@
 <tr><td>Amoxicilina</td><td>500 mg</td><td>AMX-2408</td><td>18</td><td>10/12/2026</td><td><span class="status soon">Vence em breve</span></td></tr>
 <tr><td>Dipirona</td><td>500 mg</td><td>DIP-112</td><td>42</td><td>18/04/2027</td><td><span class="status">Disponível</span></td></tr>
 <tr><td>Dipirona</td><td>500 mg</td><td>DIP-091</td><td>0</td><td>18/04/2027</td><td><span class="status empty">Sem estoque</span></td></tr>
-</tbody></table></div></section></main></body></html>
+</tbody></table></div></section></main><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
+</body></html>
