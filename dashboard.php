@@ -30,9 +30,10 @@ $alertas = $pdo->query(
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farmácia • Dashboard</title>
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php" aria-current="page">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav></header>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php" aria-current="page">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
 <main>
 <h1>Visão geral</h1><p class="muted">Acompanhe os indicadores e situações que exigem atenção.</p>
 <div class="cards">
@@ -47,5 +48,8 @@ $alertas = $pdo->query(
 <?php endforeach; ?>
 </tbody></table></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/alerts.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>
