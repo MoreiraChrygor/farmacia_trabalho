@@ -1,9 +1,11 @@
 <?php
-// Dados do banco: altere aqui
-$host    = '127.0.0.1';
-$banco   = 'db_farmacia_solidaria';
-$usuario = 'root';
-$senha   = 'XXXXXXXXX';
+// Configuração do banco por variáveis de ambiente.
+// Na Railway, as variáveis MYSQL* são fornecidas pelo serviço MySQL.
+// Também aceita DB_* para configuração manual/local.
+$host    = getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: '127.0.0.1';
+$banco   = getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: 'db_farmacia_solidaria';
+$usuario = getenv('DB_USER') ?: getenv('MYSQLUSER') ?: 'root';
+$senha   = getenv('DB_PASSWORD') ?: getenv('MYSQLPASSWORD') ?: '';
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -14,7 +16,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 } catch (PDOException $ex) {
-    exit('Erro ao conectar ao banco de dados. Confira o arquivo conexao.php.');
+    exit('Erro ao conectar ao banco de dados. Confira as variáveis de ambiente da conexão.');
 }
 
 // Escapa o texto antes de mostrar na página
