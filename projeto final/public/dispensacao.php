@@ -1,23 +1,21 @@
 <?php
+require_once __DIR__ . '/../app/config/Auth.php';
+exigirLogin();
+exigirCsrf();
 require __DIR__ . '/../app/config/Conexao.php';
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     try {
-        foreach (['paciente', 'medicamento', 'quantidade', 'data'] as $campo) {
+        foreach (['paciente', 'medicamento', 'quantidade', 'data', 'receita', 'responsavel'] as $campo) {
             if (v($campo) == '') throw new Exception('Preencha todos os campos obrigatórios.');
         }
         if (v('data') > date('Y-m-d')) throw new Exception('A data não pode ser futura.');
 
-        // A procedure valida validade e saldo, e o estoque é baixado automaticamente
-        $chamada = $pdo->prepare("CALL sp_dispensar(?, ?, ?)");
-        $chamada->execute([v('paciente'), v('medicamento'), v('quantidade')]);
+        $chamada = $pdo->prepare("CALL sp_dispensar_completa(?, ?, ?, ?, ?, ?, ?)");
+        $chamada->execute([(int)v('paciente'), (int)v('medicamento'), (int)v('quantidade'),
+                           v('data'), v('receita'), v('responsavel'), v('observacoes')]);
         $chamada->closeCursor();
-
-        // Grava a data escolhida no registro recém-criado, mantendo a hora
-        $pdo->prepare("UPDATE tbl_dispensacoes SET data_hora = CONCAT(?, ' ', TIME(data_hora))
-                       WHERE id = LAST_INSERT_ID()")
-            ->execute([v('data')]);
 
         header('Location: dispensacao.php?ok=1');
         exit;
@@ -38,10 +36,10 @@ $lotes = $pdo->query(
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Dispensação</title>
 <link rel="stylesheet" href="../assets/css/dispensacao.css">
 <link rel="stylesheet" href="../assets/css/theme.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php" aria-current="page">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php" aria-current="page">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button><form method="post" action="logout.php" style="display:inline"><?= campoCsrf() ?><button type="submit">Sair</button></form></header>
 <main><h1>Dispensar medicamento</h1><p>Registre a saída de medicamento vinculada ao paciente e à receita.</p>
 <?= aviso($erro) ?>
-<section class="panel"><form method="post">
+<section class="panel"><form method="post"><?= campoCsrf() ?>
 <div class="grid">
 <div class="field"><label for="paciente">Paciente</label><select id="paciente" name="paciente" required><option value="">Selecione um paciente cadastrado</option><?php foreach ($pacientes as $p): ?><option value="<?= $p['id'] ?>" <?= v('paciente') == $p['id'] ? 'selected' : '' ?>><?= e($p['nome']) ?> • <?= str_pad($p['id'], 4, '0', STR_PAD_LEFT) ?></option><?php endforeach; ?></select></div>
 <div class="field"><label for="receita">Número da receita</label><input id="receita" name="receita" required placeholder="Informe o número da receita" value="<?= e(v('receita')) ?>"></div>
