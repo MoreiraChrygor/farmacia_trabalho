@@ -1,17 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Configura a sessão antes de iniciá-la.
-$isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-ini_set('session.use_strict_mode', '1');
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'secure' => $isHttps,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
-session_start();
+require_once __DIR__ . '/../app/config/Auth.php';
 
 // A conexão disponibiliza $pdo e utiliza as configurações do projeto.
 require_once __DIR__ . '/../app/config/Conexao.php';
@@ -22,14 +12,11 @@ if (isset($_SESSION['usuario_id'])) {
     exit;
 }
 
-if (empty($_SESSION['csrf_login'])) {
-    $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
-}
-
 $mensagem = '';
 $usuario = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigirCsrf();
     $usuario = trim((string) ($_POST['usuario'] ?? ''));
     $senha = (string) ($_POST['senha'] ?? '');
     $token = (string) ($_POST['csrf_token'] ?? '');
@@ -61,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['usuario_perfil'] = $conta['perfil'];
 
                 // Gera um novo token para a sessão autenticada.
-                $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
+                unset($_SESSION['csrf_token']);
 
                 header('Location: dashboard.php');
                 exit;
@@ -76,8 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // O token enviado não pode ser reutilizado.
-    $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
 }
 ?>
 <!doctype html>
@@ -225,7 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post" action="login.php" autocomplete="on">
-            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_login']) ?>">
+            <?= campoCsrf() ?>
 
             <div class="field">
                 <label for="usuario">Usuário</label>
