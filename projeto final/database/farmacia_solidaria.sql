@@ -6,6 +6,21 @@ CREATE DATABASE db_farmacia_solidaria
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_farmacia_solidaria;
 
+-- ------------------------------------------------------------
+-- 1.1. USUÁRIOS DO SISTEMA
+-- ------------------------------------------------------------
+CREATE TABLE tbl_usuarios (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  nome        VARCHAR(100) NOT NULL,
+  usuario     VARCHAR(60)  NOT NULL UNIQUE,
+  senha_hash  VARCHAR(255) NOT NULL,
+  perfil      ENUM('administrador', 'cliente') NOT NULL DEFAULT 'cliente',
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE tbl_pacientes (
   id        INT AUTO_INCREMENT PRIMARY KEY,
   cpf       CHAR(11)     NOT NULL UNIQUE,
