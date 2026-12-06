@@ -1,36 +1,81 @@
 <?php
 declare(strict_types=1);
 
+// Configura a sessão antes de iniciá-la.
+$isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
+
+// A conexão disponibiliza $pdo e utiliza as configurações do projeto.
+require_once __DIR__ . '/../app/config/Conexao.php';
+
+// Se já estiver autenticado, não exibe novamente o formulário.
+if (isset($_SESSION['usuario_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
 
 if (empty($_SESSION['csrf_login'])) {
     $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
 }
 
 $mensagem = '';
-$email = '';
+$usuario = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim((string) ($_POST['email'] ?? ''));
+    $usuario = trim((string) ($_POST['usuario'] ?? ''));
     $senha = (string) ($_POST['senha'] ?? '');
     $token = (string) ($_POST['csrf_token'] ?? '');
 
     if (!hash_equals($_SESSION['csrf_login'], $token)) {
         http_response_code(419);
         $mensagem = 'Sua sessão expirou. Atualize a página e tente novamente.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $senha === '') {
-        $mensagem = 'Informe um e-mail válido e sua senha.';
+    } elseif ($usuario === '' || mb_strlen($usuario) > 60 || $senha === '') {
+        $mensagem = 'Informe seu usuário e sua senha.';
     } else {
-        /*
-         * Ponto de integração da autenticação.
-         * A validação real será adicionada quando a tabela tbl_usuarios
-         * e o fluxo de criação de contas forem implementados.
-         * Não autentique usuários sem verificar a senha com password_verify().
-         */
-        $mensagem = 'A tela está preparada. A autenticação será ativada na próxima etapa.';
+        try {
+            // O identificador corresponde à coluna "usuario" de tbl_usuarios.
+            $consulta = $pdo->prepare(
+                'SELECT id, nome, usuario, senha_hash
+                 FROM tbl_usuarios
+                 WHERE usuario = :usuario AND ativo = 1
+                 LIMIT 1'
+            );
+            $consulta->execute(['usuario' => $usuario]);
+            $conta = $consulta->fetch();
+
+            if ($conta && password_verify($senha, $conta['senha_hash'])) {
+                // Evita fixação de sessão após autenticação bem-sucedida.
+                session_regenerate_id(true);
+
+                $_SESSION['usuario_id'] = (int) $conta['id'];
+                $_SESSION['usuario_nome'] = $conta['nome'];
+                $_SESSION['usuario_login'] = $conta['usuario'];
+
+                // Gera um novo token para a sessão autenticada.
+                $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
+
+                header('Location: dashboard.php');
+                exit;
+            }
+
+            // Mensagem genérica para não revelar se o usuário existe.
+            $mensagem = 'Usuário ou senha inválidos.';
+        } catch (PDOException $ex) {
+            error_log($ex->getMessage());
+            http_response_code(500);
+            $mensagem = 'Não foi possível validar o acesso agora. Tente novamente mais tarde.';
+        }
     }
 
-    // Impede o reaproveitamento do token após o envio do formulário.
+    // O token enviado não pode ser reutilizado.
     $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
 }
 ?>
@@ -175,22 +220,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="intro">Entre com suas credenciais para acessar o ambiente de gestão.</p>
 
         <?php if ($mensagem !== ''): ?>
-            <div class="notice" role="alert"><?= htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="notice" role="alert"><?= e($mensagem) ?></div>
         <?php endif; ?>
 
         <form method="post" action="login.php" autocomplete="on">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_login'], ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_login']) ?>">
 
             <div class="field">
-                <label for="email">E-mail</label>
+                <label for="usuario">Usuário</label>
                 <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="seu@email.com"
-                    value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
+                    id="usuario"
+                    name="usuario"
+                    type="text"
+                    placeholder="Digite seu usuário"
+                    value="<?= e($usuario) ?>"
                     autocomplete="username"
-                    maxlength="190"
+                    maxlength="60"
                     required
                 >
             </div>
