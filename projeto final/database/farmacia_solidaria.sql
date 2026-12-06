@@ -25,7 +25,11 @@ CREATE TABLE tbl_pacientes (
   id        INT AUTO_INCREMENT PRIMARY KEY,
   cpf       CHAR(11)     NOT NULL UNIQUE,
   nome      VARCHAR(100) NOT NULL,
-  telefone  VARCHAR(15)
+  telefone  VARCHAR(15),
+  data_nascimento DATE NULL,
+  email VARCHAR(150) NULL,
+  cartao_sus VARCHAR(30) NULL,
+  endereco VARCHAR(255) NULL
 );
 
 CREATE TABLE tbl_medicamentos (
@@ -53,6 +57,9 @@ CREATE TABLE tbl_dispensacoes (
   id_lote              INT      NOT NULL,
   quantidade_retirada  INT      NOT NULL,
   data_hora            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  numero_receita VARCHAR(60) NULL,
+  profissional_responsavel VARCHAR(100) NULL,
+  observacoes TEXT NULL,
   CONSTRAINT chk_qtd_retirada CHECK (quantidade_retirada > 0),
   CONSTRAINT fk_disp_paciente FOREIGN KEY (id_paciente) REFERENCES tbl_pacientes(id),
   CONSTRAINT fk_disp_lote     FOREIGN KEY (id_lote)     REFERENCES tbl_lotes(id)
@@ -77,7 +84,11 @@ CREATE TABLE tbl_planilha_doacoes (
   dosagem          VARCHAR(30),
   controlado       BOOLEAN,
   quantidade       INT,
-  data_validade    DATE
+  data_validade    DATE,
+  data_recebimento DATE NULL,
+  doador VARCHAR(150) NULL,
+  responsavel VARCHAR(100) NULL,
+  observacoes TEXT NULL
 );
 
 -- Datas relativas a hoje, para a demonstração funcionar a qualquer momento
@@ -210,6 +221,37 @@ BEGIN
 END //
 DELIMITER ;
 
+-- Procedure utilizada pelo PHP. INSERT, trigger e metadados ficam na mesma transação.
+DELIMITER //
+CREATE PROCEDURE sp_dispensar_completa(
+ IN p_id_paciente INT, IN p_id_lote INT, IN p_quantidade INT,
+ IN p_data DATE, IN p_numero_receita VARCHAR(60),
+ IN p_profissional VARCHAR(100), IN p_observacoes TEXT
+)
+BEGIN
+ DECLARE v_qtd_atual INT;
+ DECLARE v_validade DATE;
+ DECLARE EXIT HANDLER FOR NOT FOUND
+ BEGIN ROLLBACK; SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Lote não encontrado.'; END;
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION
+ BEGIN ROLLBACK; RESIGNAL; END;
+ START TRANSACTION;
+ SELECT quantidade_atual,data_validade INTO v_qtd_atual,v_validade
+ FROM tbl_lotes WHERE id=p_id_lote FOR UPDATE;
+ IF p_quantidade<=0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='A quantidade deve ser maior que zero.'; END IF;
+ IF p_data IS NULL OR p_data>CURDATE() THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Data da dispensação inválida.'; END IF;
+ IF p_numero_receita IS NULL OR TRIM(p_numero_receita)='' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Informe o número da receita.'; END IF;
+ IF p_profissional IS NULL OR TRIM(p_profissional)='' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Informe o profissional responsável.'; END IF;
+ IF v_validade<CURDATE() THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Saída bloqueada: lote vencido.'; END IF;
+ IF p_quantidade>v_qtd_atual THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Saída bloqueada: quantidade maior que o estoque do lote.'; END IF;
+ INSERT INTO tbl_dispensacoes
+  (id_paciente,id_lote,quantidade_retirada,data_hora,numero_receita,profissional_responsavel,observacoes)
+ VALUES
+  (p_id_paciente,p_id_lote,p_quantidade,TIMESTAMP(p_data,CURRENT_TIME()),p_numero_receita,p_profissional,p_observacoes);
+ COMMIT;
+END //
+DELIMITER ;
+
 -- ------------------------------------------------------------
 -- 9. VIEW CONTROLADA
 -- ------------------------------------------------------------
@@ -220,17 +262,8 @@ WHERE quantidade_atual > 0
   AND data_validade >= CURDATE()
 WITH CHECK OPTION;
 
--- ------------------------------------------------------------
--- 10. PERMISSÕES (DCL)
--- ------------------------------------------------------------
-CREATE USER IF NOT EXISTS 'voluntario'@'localhost' IDENTIFIED BY 'Voluntario@123';
-GRANT SELECT  ON db_farmacia_solidaria.vw_estoque_apto_entrega TO 'voluntario'@'localhost';
-GRANT INSERT  ON db_farmacia_solidaria.tbl_dispensacoes        TO 'voluntario'@'localhost';
--- Extra (fora do enunciado): permite usar a rotina com as validações
-GRANT EXECUTE ON PROCEDURE db_farmacia_solidaria.sp_dispensar  TO 'voluntario'@'localhost';
-
 -- ============================================================
--- 11. TESTES E CONSULTAS
+-- 10. TESTES E CONSULTAS
 -- ============================================================
 
 -- 11.1 Dispensações válidas (o trigger baixa o estoque)
