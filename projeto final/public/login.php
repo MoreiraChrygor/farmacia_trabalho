@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             // O identificador corresponde à coluna "usuario" de tbl_usuarios.
             $consulta = $pdo->prepare(
-                'SELECT id, nome, usuario, senha_hash
+                'SELECT id, nome, usuario, senha_hash, perfil
                  FROM tbl_usuarios
                  WHERE usuario = :usuario AND ativo = 1
                  LIMIT 1'
@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['usuario_id'] = (int) $conta['id'];
                 $_SESSION['usuario_nome'] = $conta['nome'];
                 $_SESSION['usuario_login'] = $conta['usuario'];
+                $_SESSION['usuario_perfil'] = $conta['perfil'];
 
                 // Gera um novo token para a sessão autenticada.
                 $_SESSION['csrf_login'] = bin2hex(random_bytes(32));
