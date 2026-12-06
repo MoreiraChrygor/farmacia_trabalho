@@ -1,68 +1,49 @@
 # Farmácia Solidária — Projeto final
 
-Sistema web acadêmico para cadastro de pacientes, registro de doações/lotes, consulta de estoque, dispensação e painel de acompanhamento.
+Sistema acadêmico em PHP e MySQL para cadastro de pacientes, doações, consulta de estoque e dispensação.
 
-## Estrutura de pastas
-
-```text
-projeto final/
-├── app/
-│   └── config/
-│       └── Conexao.php       # conexão PDO com MySQL
-├── assets/
-│   ├── css/                  # folhas de estilo
-│   └── js/                   # scripts JavaScript
-├── database/
-│   └── farmacia_solidaria.sql
-├── docs/                     # documentação técnica (PDF, DOCX e MD)
-├── public/                   # páginas PHP que entregam HTML ao navegador
-│   ├── index.php
-│   ├── dashboard.php
-│   ├── pacientes.php
-│   ├── doacoes.php
-│   ├── estoque.php
-│   └── dispensacao.php
-├── README.md
-└── README_DOCUMENTACAO.md
-```
+## Estrutura
+- `app/config/Conexao.php`: conexão PDO.
+- `app/config/Auth.php`: sessão, autenticação e CSRF.
+- `public/`: páginas PHP, login e logout.
+- `assets/`: CSS e JavaScript.
+- `database/farmacia_solidaria.sql`: instalação de banco novo.
+- `database/migrations/`: atualizações incrementais.
+- `scripts/criar_admin.php`: criação do administrador via terminal.
+- `docs/`: documentação técnica.
 
 ## Requisitos
+PHP 8+, extensões PDO e pdo_mysql, MySQL 8.0.16+ compatível com procedures, triggers e views.
 
-- PHP 8.0 ou superior (o código utiliza `match`).
-- MySQL 8.0 ou compatível com os recursos usados no script.
-- Extensão PHP PDO e PDO MySQL habilitadas.
-- Apache (por exemplo, XAMPP) ou servidor PHP equivalente.
-- Acesso à internet para carregar a biblioteca SweetAlert2 pelo CDN.
+## Banco novo
+1. Inicie MySQL e Apache.
+2. Importe `database/farmacia_solidaria.sql`.
+3. Configure `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASS`.
+4. Crie o administrador no terminal, dentro desta pasta:
 
-## Instalação
-
-1. Copie a pasta `projeto final` para a pasta de projetos do seu servidor local. No XAMPP, normalmente é `C:\xampp\htdocs\`.
-2. Inicie Apache e MySQL.
-3. Abra o phpMyAdmin, selecione a opção **Importar** e importe `database/farmacia_solidaria.sql`.
-4. Confira as credenciais do MySQL. Por padrão, o projeto usa host `127.0.0.1`, banco `db_farmacia_solidaria`, usuário `root` e senha vazia.
-5. Se seu MySQL usar outra senha ou usuário, configure as variáveis de ambiente `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASS`. Os valores padrão também estão documentados em `app/config/Conexao.php`.
-6. Acesse `http://localhost/projeto%20final/public/`.
-
-> **Atenção ao SQL:** o arquivo de instalação contém `DROP DATABASE IF EXISTS db_farmacia_solidaria`. Importá-lo novamente apaga e recria esse banco. Faça backup antes e não execute em um banco com dados que deseja preservar.
-
-## Executar com o servidor embutido do PHP
-
-Abra o terminal na pasta `projeto final` e execute:
-
-```bash
-php -S localhost:8000 -t public
+PowerShell:
+```powershell
+$env:ADMIN_NAME="Administrador"
+$env:ADMIN_USER="admin"
+$env:ADMIN_PASSWORD="DefinaUmaSenhaForteCom12"
+php scripts/criar_admin.php
 ```
 
-Depois acesse `http://localhost:8000`.
+Linux/macOS:
+```bash
+ADMIN_NAME="Administrador" ADMIN_USER="admin" ADMIN_PASSWORD="DefinaUmaSenhaForteCom12" php scripts/criar_admin.php
+```
 
-## Sobre a separação HTML/PHP
+5. Execute `php -S localhost:8000 -t public` e abra `http://localhost:8000`.
 
-As páginas foram mantidas como `.php` porque combinam HTML com consultas ao banco, processamento de formulários e exibição dinâmica de dados. Os arquivos CSS e JavaScript ficam separados em `assets/`, enquanto a conexão fica em `app/config/` e o script SQL em `database/`.
+## Banco existente
+Execute uma única vez e nesta ordem:
+1. `database/migrations/001_criar_tbl_usuarios.sql`
+2. `database/migrations/002_completar_dados_operacionais.sql`
 
-## Observações importantes
+Não importe o SQL principal sobre uma base que precise preservar: ele recria o banco.
 
-- A estrutura de pastas e os caminhos de inclusão/arquivos estáticos foram ajustados para esta organização.
-- A senha não fica gravada no projeto; configure-a no ambiente ou altere o padrão local em `app/config/Conexao.php`.
-- O projeto usa SweetAlert2 via CDN.
-- A verificação de sintaxe PHP não substitui um teste integrado com MySQL. A aplicação depende da importação correta do banco e das credenciais válidas.
-- Consulte `docs/Documentacao_Tecnica.pdf` para a documentação detalhada e os pontos de atenção identificados no código e no banco.
+## Integração e segurança
+Todas as páginas internas exigem autenticação; os formulários POST usam tokens CSRF; as consultas são parametrizadas por PDO. Pacientes, doações e dispensações persistem os campos exibidos nos formulários. A procedure `sp_dispensar_completa` grava os dados da saída e aciona o trigger de baixa de estoque na mesma transação.
+
+Use credenciais externas ao repositório e uma conta MySQL com privilégios mínimos. A inspeção do código não substitui o teste funcional com MySQL no ambiente local.
