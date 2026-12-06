@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../app/config/Auth.php';
+exigirLogin();
 require __DIR__ . '/../app/config/Conexao.php';
 
 $situacao = $_GET['situacao'] ?? '';
@@ -33,7 +35,7 @@ $itens = $consulta->fetchAll();
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Consulta de estoque</title>
 <link rel="stylesheet" href="../assets/css/estoque.css">
 <link rel="stylesheet" href="../assets/css/theme.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php" aria-current="page">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php" aria-current="page">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button><form method="post" action="logout.php" style="display:inline"><?= campoCsrf() ?><button type="submit">Sair</button></form></header>
 <main><h1>Consulta de estoque</h1><p class="muted">Pesquise medicamentos e consulte saldo, lote, validade e situação.</p>
 <section class="panel"><form class="filters">
 <div><label for="principio">Princípio ativo / medicamento</label><input id="principio" name="principio" placeholder="Ex.: Dipirona" value="<?= e($_GET['principio'] ?? '') ?>"></div>
