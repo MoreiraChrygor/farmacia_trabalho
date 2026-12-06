@@ -32,7 +32,7 @@ Descrever tecnicamente a estrutura, as tecnologias, os módulos, o modelo de dad
 
 ## 3. Escopo funcional
 
-O pacote contém cinco páginas PHP que integram HTML e processamento no servidor:
+O sistema contém páginas PHP de gestão e páginas de autenticação, que integram HTML e processamento no servidor:
 
 | Módulo | Arquivo | Função |
 |---|---|---|
@@ -435,8 +435,8 @@ A migração também utiliza `SELECT DISTINCT`, e a carga de lotes utiliza `JOIN
 
 ### 11.2 Pontos de atenção
 
-- Não há autenticação nem autorização de sessão na aplicação.
-- Não foi identificada proteção CSRF nos formulários.
+- A versão atual inclui autenticação por sessão para proteger as páginas internas. O controle identifica o usuário autenticado, mas ainda não implementa perfis e permissões por função.
+- Login, configuração inicial e logout utilizam tokens CSRF. Os demais formulários operacionais ainda devem ser avaliados quanto à proteção CSRF.
 - O PHP conecta como `root`, em vez de utilizar um usuário de privilégios mínimos.
 - A senha deve ficar fora do código e do repositório.
 - O nome físico `Conexao.php` não corresponde ao nome em minúsculas usado nos `require`; isso pode impedir a inclusão em sistemas Linux.
@@ -529,3 +529,130 @@ Todos passaram na verificação sintática. Essa checagem não equivale a teste 
 O projeto apresenta uma arquitetura acadêmica em camadas, com interface renderizada em PHP, estilos CSS, scripts JavaScript e persistência relacional em MySQL. O banco concentra regras relevantes de integridade e controle de estoque, especialmente por meio de procedure, trigger e view.
 
 A implementação já conecta os módulos PHP ao banco, mas ainda existem diferenças entre os campos exibidos nos formulários e os dados efetivamente armazenados, além de melhorias necessárias em segurança e configuração. A documentação registra essas condições para que o estado real do sistema seja apresentado com transparência.
+
+
+---
+
+## 17. Atualização técnica — autenticação e SQL completo
+
+Esta seção complementa a documentação original e registra a versão do projeto que passou a incluir autenticação de usuários.
+
+### 17.1 Componentes adicionados
+
+- `public/login.php`: formulário de entrada e validação das credenciais.
+- `public/logout.php`: encerra a sessão por solicitação `POST` validada com token CSRF.
+- `public/configurar_usuario.php`: cria o primeiro usuário autorizado e bloqueia novos cadastros iniciais quando já existe uma conta.
+- `app/config/Auth.php`: inicializa a sessão com parâmetros de cookie `HttpOnly`, `SameSite=Lax` e `Secure` quando HTTPS está ativo; fornece `exigirLogin()` para proteger páginas internas.
+- `assets/css/login.css`: estilos das telas de autenticação.
+- `database/migracao_login.sql`: cria somente a tabela de usuários em banco já existente, preservando as demais tabelas e registros.
+
+### 17.2 Tabela `tbl_usuarios`
+
+| Campo | Finalidade |
+|---|---|
+| `id` | Chave primária autoincremental. |
+| `nome` | Nome de identificação do usuário. |
+| `usuario` | Identificador de acesso, único. |
+| `senha_hash` | Hash da senha, sem armazenar a senha original. |
+| `ativo` | Habilita ou desabilita a conta; padrão `TRUE`. |
+| `criado_em` | Data e hora de criação automáticas. |
+
+A aplicação usa `password_hash()` com `PASSWORD_DEFAULT` para armazenar a senha em formato de hash e `password_verify()` para validar a senha informada. Após o login, o identificador da sessão é regenerado.
+
+### 17.3 Fluxo de autenticação
+
+1. O visitante abre `login.php` e informa usuário e senha.
+2. O backend valida o token CSRF e consulta apenas contas com `ativo = 1`.
+3. `password_verify()` compara a senha informada ao hash armazenado.
+4. Se as credenciais forem válidas, a aplicação regenera o ID da sessão e grava `usuario_id` e `usuario_nome` na sessão.
+5. As páginas internas chamam `exigirLogin()`; sem sessão autenticada, o visitante é redirecionado ao login.
+6. O logout exige uma solicitação `POST` com token CSRF, encerra a sessão e redireciona para `login.php`.
+
+O controle atual autentica usuários e protege as páginas internas, mas ainda não implementa perfis, permissões distintas por cargo ou trilha completa de auditoria.
+
+### 17.4 Configuração do primeiro usuário
+
+1. Importar o SQL completo ou, se o banco já existe e os dados devem ser preservados, executar somente `database/migracao_login.sql`.
+2. Iniciar o servidor local e abrir `public/configurar_usuario.php`.
+3. Informar nome, usuário e senha com no mínimo oito caracteres.
+4. Após o cadastro, acessar `public/login.php`.
+5. A configuração inicial bloqueia novos cadastros quando já existe uma conta. Em implantação pública, remova ou restrinja o acesso ao arquivo após o primeiro cadastro.
+
+### 17.5 SQL completo e migração
+
+O arquivo `database/farmacia_solidaria.sql` contém a criação integral do banco e inclui `tbl_usuarios`. Ele começa com `DROP DATABASE IF EXISTS db_farmacia_solidaria`; portanto, apaga e recria o banco com esse nome. Use-o somente em instalação nova ou quando a substituição dos dados existentes for intencional.
+
+O arquivo `database/migracao_login.sql` executa `USE db_farmacia_solidaria` e `CREATE TABLE IF NOT EXISTS tbl_usuarios`. É a opção indicada quando o banco já existe e os dados precisam ser preservados. Não recria o banco nem substitui registros existentes.
+
+### 17.6 Segurança e limites conhecidos
+
+- Senhas armazenadas como hash com `PASSWORD_DEFAULT`; não inserir senhas diretamente no SQL.
+- Consulta parametrizada com PDO para localizar a conta.
+- Tokens CSRF no login, cadastro inicial e logout. Os formulários operacionais ainda devem ser avaliados.
+- Sessão com cookies `HttpOnly` e `SameSite=Lax`; `Secure` quando HTTPS é detectado.
+- As credenciais do MySQL devem permanecer fora do repositório. A aplicação deve utilizar uma conta com privilégios mínimos, não `root`.
+- Não há recuperação de senha, autenticação em dois fatores, gestão de perfis ou auditoria completa.
+- Em produção, utilizar HTTPS, limitar tentativas de login e restringir a rota de configuração inicial.
+
+### 17.7 Instalação atualizada — resumo
+
+- **Instalação nova:** importar `database/farmacia_solidaria.sql`, lembrando que o script apaga um banco anterior com o mesmo nome.
+- **Banco existente:** importar apenas `database/migracao_login.sql`.
+- Conferir host, banco, usuário e senha em `app/config/Conexao.php`.
+- Iniciar o servidor e acessar `public/configurar_usuario.php` uma única vez.
+- Depois, acessar `public/login.php` e utilizar o sistema autenticado.
+
+### 17.8 Estado de verificação
+
+A estrutura dos arquivos e o SQL foram inspecionados para esta atualização. Não se afirma que houve teste funcional completo com MySQL, navegador e XAMPP; a integração deve ser validada no ambiente de execução do projeto.
+
+
+## Atualização do banco de dados: autenticação de usuários
+
+O banco de dados completo do projeto continua sendo o script `farmacia_solidaria.sql`, responsável pela criação da estrutura principal da Farmácia Solidária. Para incluir o recurso de autenticação, a definição da tabela de usuários deve ser incorporada ao final do script completo, depois da criação do banco `db_farmacia_solidaria`.
+
+A parte referente aos usuários é exatamente:
+
+```sql
+USE db_farmacia_solidaria;
+
+CREATE TABLE IF NOT EXISTS tbl_usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    usuario VARCHAR(60) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255) NOT NULL,
+    ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+```
+
+### Estrutura da tabela `tbl_usuarios`
+
+| Campo | Tipo | Finalidade |
+|---|---|---|
+| `id` | INT, AUTO_INCREMENT | Identificador único do usuário e chave primária |
+| `nome` | VARCHAR(100) | Nome de identificação do usuário |
+| `usuario` | VARCHAR(60), UNIQUE | Nome de acesso; não permite duplicidade |
+| `senha_hash` | VARCHAR(255) | Armazena o hash da senha, não a senha em texto puro |
+| `ativo` | BOOLEAN | Indica se a conta está habilitada; padrão TRUE |
+| `criado_em` | TIMESTAMP | Registra automaticamente a data e hora de criação |
+
+A tabela utiliza InnoDB, conjunto de caracteres `utf8mb4` e collation `utf8mb4_unicode_ci`. A cláusula `CREATE TABLE IF NOT EXISTS` evita erro caso a tabela já exista; ela não altera a definição de uma tabela preexistente.
+
+### Como integrar ao SQL completo
+
+1. Abra o arquivo SQL principal do projeto.
+2. Localize a criação e seleção do banco `db_farmacia_solidaria`.
+3. Mantenha todas as tabelas, relacionamentos, índices, rotinas, gatilhos, visões e dados de demonstração já existentes.
+4. Acrescente o bloco `CREATE TABLE IF NOT EXISTS tbl_usuarios` acima ao final do script, ou após a criação do banco.
+5. Salve e execute o SQL completo no MySQL/phpMyAdmin.
+
+**Importante:** o bloco de usuários isoladamente é uma migração, não substitui o SQL completo. O SQL principal pode conter comandos de recriação do banco (por exemplo, `DROP DATABASE`); antes de executá-lo em uma instalação que já tenha dados importantes, faça backup e confira esses comandos. A migração isolada da tabela de usuários não remove as demais tabelas nem seus registros.
+
+### Relação com o sistema PHP
+
+O PHP utiliza a tabela `tbl_usuarios` para localizar o nome de usuário, verificar o hash da senha e confirmar se a conta está ativa. O campo `senha_hash` deve ser preenchido por funções próprias de hash de senha, como `password_hash()`; no login, a verificação deve ocorrer com `password_verify()`. Nunca grave a senha original diretamente no banco.
+
+O cadastro inicial deve criar ao menos um usuário ativo antes de acessar as páginas protegidas. O arquivo de configuração inicial deve ser restringido ou removido/desabilitado depois da criação da conta, para evitar cadastros não autorizados.
