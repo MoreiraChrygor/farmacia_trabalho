@@ -1,15 +1,19 @@
 <?php
+require_once __DIR__ . '/../app/config/Auth.php';
+exigirLogin();
+exigirCsrf();
 require __DIR__ . '/../app/config/Conexao.php';
 $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     try {
-        foreach (['modo', 'medicamento', 'dosagem', 'lote', 'validade'] as $campo) {
+        foreach (['modo', 'medicamento', 'dosagem', 'lote', 'validade', 'recebimento', 'doador', 'responsavel'] as $campo) {
             if (v($campo) == '') throw new Exception('Preencha todos os campos obrigatórios.');
         }
         $quantidade = (int) v('quantidade');
         if ($quantidade <= 0) throw new Exception('A quantidade deve ser maior que zero.');
         if (v('validade') < date('Y-m-d')) throw new Exception('Não é permitido receber medicamento vencido.');
+        if (v('recebimento') > date('Y-m-d')) throw new Exception('A data de recebimento não pode ser futura.');
 
         $pdo->beginTransaction();
 
@@ -40,12 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Registra a entrada na tabela de doações
         $pdo->prepare("INSERT INTO tbl_planilha_doacoes
-                           (codigo_lote, principio_ativo, dosagem, controlado, quantidade, data_validade)
-                       SELECT l.codigo_lote, m.principio_ativo, m.dosagem, m.controlado, ?, l.data_validade
+                           (codigo_lote, principio_ativo, dosagem, controlado, quantidade, data_validade,
+                            data_recebimento, doador, responsavel, observacoes)
+                       SELECT l.codigo_lote, m.principio_ativo, m.dosagem, m.controlado, ?, l.data_validade,
+                              ?, ?, ?, ?
                        FROM tbl_lotes l
                        JOIN tbl_medicamentos m ON m.id = l.id_medicamento
                        WHERE l.id = ?")
-            ->execute([$quantidade, $idLote]);
+            ->execute([$quantidade, v('recebimento'), v('doador'), v('responsavel'), v('observacoes'), $idLote]);
 
         $pdo->commit();
         header('Location: doacoes.php?ok=1');
@@ -60,10 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farmácia • Registrar doação</title>
 <link rel="stylesheet" href="../assets/css/doacoes.css">
 <link rel="stylesheet" href="../assets/css/theme.css"></head><body>
-<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php" aria-current="page">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button></header>
+<header><strong>Farmácia • Gestão de estoque</strong><nav aria-label="Navegação principal"><a href="dashboard.php">Dashboard</a><a href="doacoes.php" aria-current="page">Doações</a><a href="dispensacao.php">Dispensação</a><a href="estoque.php">Estoque</a><a href="pacientes.php">Pacientes</a></nav><button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">🌙 Modo escuro</button><form method="post" action="logout.php" style="display:inline"><?= campoCsrf() ?><button type="submit">Sair</button></form></header>
 <main><h1>Registrar doação</h1><p>Cadastre um novo lote recebido ou acrescente a quantidade a um lote já existente.</p>
 <?= aviso($erro) ?>
-<section class="panel"><form method="post">
+<section class="panel"><form method="post"><?= campoCsrf() ?>
 <div class="field"><label for="modo">Operação</label><select id="modo" name="modo" required><option value="">Selecione</option><option value="novo" <?= v('modo') == 'novo' ? 'selected' : '' ?>>Cadastrar novo lote</option><option value="existente" <?= v('modo') == 'existente' ? 'selected' : '' ?>>Adicionar quantidade a lote existente</option></select></div>
 <div class="grid">
 <div class="field"><label for="medicamento">Medicamento / princípio ativo</label><input id="medicamento" name="medicamento" required placeholder="Ex.: Amoxicilina" value="<?= e(v('medicamento')) ?>"></div>
