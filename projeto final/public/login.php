@@ -19,12 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exigirCsrf();
     $usuario = trim((string) ($_POST['usuario'] ?? ''));
     $senha = (string) ($_POST['senha'] ?? '');
-    $token = (string) ($_POST['csrf_token'] ?? '');
-
-    if (!hash_equals($_SESSION['csrf_login'], $token)) {
-        http_response_code(419);
-        $mensagem = 'Sua sessão expirou. Atualize a página e tente novamente.';
-    } elseif ($usuario === '' || mb_strlen($usuario) > 60 || $senha === '') {
+    if ($usuario === '' || mb_strlen($usuario) > 60 || $senha === '') {
         $mensagem = 'Informe seu usuário e sua senha.';
     } else {
         try {
